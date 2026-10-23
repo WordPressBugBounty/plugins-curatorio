@@ -3,7 +3,7 @@ Description: Show all your social media posts in a beautiful feed.
 Contributors: curatorio
 Tags: social media feed, aggregator, Facebook, Twitter, Instagram, Tiktok, Google Reviews
 Requires at least: 4.0
-Tested up to: 7.0
+Tested up to: 7.1
 Stable tag: 1.9.7
 License: GNUGPLv3
 
