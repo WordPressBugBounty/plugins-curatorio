@@ -1,10 +1,13 @@
 (function (blocks, element, blockEditor, components) {
     var el = element.createElement;
     var InspectorControls = blockEditor.InspectorControls;
+    // useBlockProps is required for block API version 2+ (WordPress 5.6+).
+    var useBlockProps = blockEditor.useBlockProps || function (props) { return props || {}; };
     var PanelBody = components.PanelBody;
     var TextControl = components.TextControl;
 
     blocks.registerBlockType('curator/feed', {
+        apiVersion: 3,
         title: 'Curator Feed Embed',
         description: 'Display a Curator.io social media feed.',
         icon: 'share',
@@ -18,10 +21,11 @@
 
         edit: function (props) {
             var feedPublicKey = props.attributes.feed_public_key;
+            var blockProps = useBlockProps();
 
             return el(
-                element.Fragment,
-                null,
+                'div',
+                blockProps,
                 el(
                     InspectorControls,
                     null,
@@ -72,6 +76,6 @@
 })(
     window.wp.blocks,
     window.wp.element,
-    window.wp.blockEditor,
+    window.wp.blockEditor || window.wp.editor,
     window.wp.components
 );

@@ -9,6 +9,8 @@ class CuratorSettings {
 
     public $TEST_FEED_ID = "8558f0f9-043f-4bd9-bad1-037cf10a";
 
+    public $options = array();
+
 	public function __construct(){
 		add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 		add_action( 'admin_init', array( $this, 'page_init' ) );
@@ -54,6 +56,7 @@ class CuratorSettings {
                 // This prints out all hidden setting fields
                 settings_fields( 'curator_options' );
                 do_settings_sections( 'curator-settings' );
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, no data is changed.
                 if (isset($_GET['tab']) && sanitize_text_field(wp_unslash($_GET['tab'])) === 'settings') {
                     submit_button();
                 }
@@ -117,7 +120,9 @@ class CuratorSettings {
         'settings' => 'Settings',
       );
 
-      $current_tab = isset( $_GET['tab'] ) && isset( $tabs[$_GET['tab']] ) ? sanitize_text_field(wp_unslash($_GET['tab'])) : array_key_first( $tabs );
+      // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, no data is changed.
+      $requested_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+      $current_tab = isset( $tabs[ $requested_tab ] ) ? $requested_tab : 'setup';
       ?>
         <nav class="nav-tab-wrapper">
           <?php
@@ -172,9 +177,9 @@ class CuratorSettings {
         $html .= '<p>To code the widget in a classic theme template you can use the following php function:</p>';
         $html .= '<code>echo curator_feed("FEED_PUBLIC_KEY");</code>';
         $html .= '<p>or</p>';
-        $html .= '<code>echo do_shortcode("[curator feed_public_key="FEED_PUBLIC_KEY"]");</code>';
-        $html .= '<p>To code the widget in a block based theme template you place the shorcode in between html <strong>wp:shortcode</strong> comment tags:</p>';
-        $html .= '<code>[curator feed_public_key="FEED_PUBLIC_KEY"]</code>';
+        $html .= '<code>echo do_shortcode(\'[curator feed_public_key="FEED_PUBLIC_KEY"]\');</code>';
+        $html .= '<p>To code the widget in a block based theme template you place the shortcode in between html <strong>wp:shortcode</strong> comment tags:</p>';
+        $html .= '<code>&lt;!-- wp:shortcode --&gt;[curator feed_public_key="FEED_PUBLIC_KEY"]&lt;!-- /wp:shortcode --&gt;</code>';
 
         echo wp_kses($html, array('h2' => array(), 'h4' => array(), 'p' => array(), 'code' => array(), 'strong' => array(), 'html_comment' => array(), 'a' => array('href' => array())));
     }

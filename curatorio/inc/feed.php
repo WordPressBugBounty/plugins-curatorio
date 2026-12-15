@@ -65,6 +65,14 @@ class CuratorFeed {
     {
       $feed_id = esc_js($this->feed_id);
       $inline = "(function(){var i,e,d=document,s='script';i=d.createElement('script');i.async=1;i.src='https://cdn.curator.io/published/{$feed_id}.js';e=d.getElementsByTagName(s)[0];e.parentNode.insertBefore(i,e);})();";
+
+      // Before WordPress 5.0, inline scripts on a handle without a src are silently dropped
+      // (and wp_add_inline_script() only exists from 4.5). This runs on wp_footer, so print it directly.
+      if ( !function_exists( 'wp_add_inline_script' ) || version_compare( get_bloginfo( 'version' ), '5.0', '<' ) ) {
+          echo '<script type="text/javascript">' . $inline . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $feed_id is escaped with esc_js() above.
+          return;
+      }
+
       wp_register_script('curator-feed-loader', false, array(), '1.0', true);
       wp_enqueue_script('curator-feed-loader');
       wp_add_inline_script('curator-feed-loader', $inline);
